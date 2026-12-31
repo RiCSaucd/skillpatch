@@ -1,0 +1,35 @@
+{
+  "name": "skillpatch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Action that opens a draft pull request revising only the skill lines a release diff proves stale.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RiCSaucd/skillpatch.git"
+  },
+  "homepage": "https://skillpatch.netlify.app/",
+  "bin": {
+    "skillpatch": "./bin/skillpatch.mjs"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test --test-reporter spec test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/action.ts --bundle --platform=node --target=node20 --outfile=dist/index.js",
+    "skillpatch": "node --experimental-strip-types src/cli.ts",
+    "example": "node --experimental-strip-types src/cli.ts plan --diff fixtures/v1.4.0...v1.5.0.diff --skills fixtures/skills --from v1.4.0 --to v1.5.0 --format both --out examples"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/exec": "^1.1.1",
+    "@actions/github": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "esbuild": "^0.25.11",
+    "typescript": "^5.9.3"
+  }
+}
