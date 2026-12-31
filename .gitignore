@@ -1,0 +1,9 @@
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+coverage/
+*.log
+.DS_Store
+agent-tools/
+uploads/

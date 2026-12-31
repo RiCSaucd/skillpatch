@@ -1,0 +1,237 @@
+{
+  "from": "v1.4.0",
+  "to": "v1.5.0",
+  "edits": [
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 3,
+      "operation": "revise",
+      "before": "description: Issue invoices with createInvoice and reconcile the books.",
+      "after": "description: Issue invoices with issueInvoice and reconcile the books.",
+      "evidence": [
+        {
+          "kind": "symbol-renamed",
+          "token": "createInvoice",
+          "replacement": "issueInvoice",
+          "citations": [
+            {
+              "file": "src/cli/invoice.ts",
+              "hunk": "@@ -10,8 +10,8 @@ import { Client } from \"../types\";",
+              "proof": [
+                "-export function createInvoice(client: Client, opts: { net: number }) {",
+                "-  return db.insert({ client, net: opts.net });",
+                "+export function issueInvoice(client: Client, opts: { terms: string }) {",
+                "+  return db.insert({ client, terms: opts.terms });"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 10,
+      "operation": "revise",
+      "before": "Call `createInvoice` in `src/cli/invoice.ts`. Pass the client file and terms.",
+      "after": "Call `issueInvoice` in `src/cli/invoice.ts`. Pass the client file and terms.",
+      "evidence": [
+        {
+          "kind": "symbol-renamed",
+          "token": "createInvoice",
+          "replacement": "issueInvoice",
+          "citations": [
+            {
+              "file": "src/cli/invoice.ts",
+              "hunk": "@@ -10,8 +10,8 @@ import { Client } from \"../types\";",
+              "proof": [
+                "-export function createInvoice(client: Client, opts: { net: number }) {",
+                "-  return db.insert({ client, net: opts.net });",
+                "+export function issueInvoice(client: Client, opts: { terms: string }) {",
+                "+  return db.insert({ client, terms: opts.terms });"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 13,
+      "operation": "revise",
+      "before": "ledger invoice --net-30 ./client.yml",
+      "after": "ledger invoice --terms ./client.yml",
+      "evidence": [
+        {
+          "kind": "flag-renamed",
+          "token": "--net-30",
+          "replacement": "--terms",
+          "citations": [
+            {
+              "file": "scripts/reconcile.sh -> scripts/reconcile-ledger.sh",
+              "hunk": "@@ -1,3 +1,3 @@",
+              "proof": [
+                "-ledger close --net-30",
+                "+ledger close --terms"
+              ]
+            },
+            {
+              "file": "src/cli/flags.ts",
+              "hunk": "@@ -1,4 +1,4 @@",
+              "proof": [
+                "-  \"--net-30\",",
+                "+  \"--terms\","
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 18,
+      "operation": "revise",
+      "before": "Never rename createInvoice lightly.",
+      "after": "Never rename issueInvoice lightly.",
+      "evidence": [
+        {
+          "kind": "symbol-renamed",
+          "token": "createInvoice",
+          "replacement": "issueInvoice",
+          "citations": [
+            {
+              "file": "src/cli/invoice.ts",
+              "hunk": "@@ -10,8 +10,8 @@ import { Client } from \"../types\";",
+              "proof": [
+                "-export function createInvoice(client: Client, opts: { net: number }) {",
+                "-  return db.insert({ client, net: opts.net });",
+                "+export function issueInvoice(client: Client, opts: { terms: string }) {",
+                "+  return db.insert({ client, terms: opts.terms });"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 22,
+      "operation": "revise",
+      "before": "Run `scripts/reconcile.sh` after close.",
+      "after": "Run `scripts/reconcile-ledger.sh` after close.",
+      "evidence": [
+        {
+          "kind": "path-renamed",
+          "token": "scripts/reconcile.sh",
+          "replacement": "scripts/reconcile-ledger.sh",
+          "citations": [
+            {
+              "file": "scripts/reconcile.sh -> scripts/reconcile-ledger.sh",
+              "hunk": "@@ -1,3 +1,3 @@",
+              "proof": [
+                "-ledger close --net-30",
+                "+ledger close --terms"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/SKILL.md",
+      "line": 26,
+      "operation": "delete",
+      "before": "Finish the month with `closeBooks` from `src/legacy/close-books.ts`.",
+      "after": null,
+      "evidence": [
+        {
+          "kind": "path-deleted",
+          "token": "src/legacy/close-books.ts",
+          "replacement": null,
+          "citations": [
+            {
+              "file": "src/legacy/close-books.ts",
+              "hunk": "@@ -1,5 +0,0 @@",
+              "proof": [
+                "-export function closeBooks(month: string) {",
+                "-  return archive(month);",
+                "-}",
+                "-",
+                "-export const LEGACY = true;"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "symbol-removed",
+          "token": "closeBooks",
+          "replacement": null,
+          "citations": [
+            {
+              "file": "src/legacy/close-books.ts",
+              "hunk": "@@ -1,5 +0,0 @@",
+              "proof": [
+                "-export function closeBooks(month: string) {",
+                "-  return archive(month);",
+                "-}",
+                "-",
+                "-export const LEGACY = true;"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/scripts/issue.mjs",
+      "line": 1,
+      "operation": "revise",
+      "before": "import { createInvoice } from \"../../../src/cli/invoice.ts\";",
+      "after": "import { issueInvoice } from \"../../../src/cli/invoice.ts\";",
+      "evidence": [
+        {
+          "kind": "symbol-renamed",
+          "token": "createInvoice",
+          "replacement": "issueInvoice",
+          "citations": [
+            {
+              "file": "src/cli/invoice.ts",
+              "hunk": "@@ -10,8 +10,8 @@ import { Client } from \"../types\";",
+              "proof": [
+                "-export function createInvoice(client: Client, opts: { net: number }) {",
+                "-  return db.insert({ client, net: opts.net });",
+                "+export function issueInvoice(client: Client, opts: { terms: string }) {",
+                "+  return db.insert({ client, terms: opts.terms });"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "fixtures/skills/ledger/scripts/issue.mjs",
+      "line": 5,
+      "operation": "revise",
+      "before": "  return createInvoice(client);",
+      "after": "  return issueInvoice(client);",
+      "evidence": [
+        {
+          "kind": "symbol-renamed",
+          "token": "createInvoice",
+          "replacement": "issueInvoice",
+          "citations": [
+            {
+              "file": "src/cli/invoice.ts",
+              "hunk": "@@ -10,8 +10,8 @@ import { Client } from \"../types\";",
+              "proof": [
+                "-export function createInvoice(client: Client, opts: { net: number }) {",
+                "-  return db.insert({ client, net: opts.net });",
+                "+export function issueInvoice(client: Client, opts: { terms: string }) {",
+                "+  return db.insert({ client, terms: opts.terms });"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

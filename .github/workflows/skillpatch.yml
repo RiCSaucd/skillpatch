@@ -1,0 +1,22 @@
+name: skillpatch
+
+on:
+  release:
+    types: [published]
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  patch-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}

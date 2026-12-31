@@ -1,0 +1,39 @@
+name: skillpatch
+description: On a release tag, open a draft pull request that revises or deletes only the skill lines the diff proves stale.
+author: RiCSaucd
+branding:
+  icon: git-pull-request
+  color: orange
+inputs:
+  token:
+    description: Token used to open the draft pull request. Pass secrets.GITHUB_TOKEN. The checkout credential pushes the branch.
+    required: false
+    default: ""
+  skills:
+    description: Directory to scan for SKILL.md packages. Defaults to the repository root.
+    required: false
+    default: ""
+  from:
+    description: Previous tag. Defaults to the tag before this release, via git describe.
+    required: false
+    default: ""
+  to:
+    description: New tag. Defaults to the tag that triggered the workflow.
+    required: false
+    default: ""
+  base:
+    description: Base branch for the draft pull request. Defaults to the repository default branch.
+    required: false
+    default: ""
+  dry-run:
+    description: Write the patch plan to the job summary and skip the branch, commit, push, and pull request.
+    required: false
+    default: "false"
+outputs:
+  pull-request-url:
+    description: URL of the draft pull request. Empty when no stale lines were proven, or when dry-run is true.
+  plan:
+    description: JSON patch plan.
+runs:
+  using: node20
+  main: dist/index.js
