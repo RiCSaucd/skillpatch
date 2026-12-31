@@ -1,0 +1,140 @@
+---
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { marked } from "marked";
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/source-sans-3/latin-400.css";
+import "@fontsource/source-sans-3/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "../styles/global.css";
+
+const repoRoot = [path.resolve(process.cwd(), ".."), process.cwd()].find((dir) =>
+  existsSync(path.join(dir, "examples/sample-pr.md")),
+);
+if (!repoRoot) throw new Error("Could not find examples/sample-pr.md. Run the site from site/.");
+const pr = readFileSync(path.join(repoRoot, "examples/sample-pr.md"), "utf8");
+const workflow = readFileSync(path.join(repoRoot, "examples/workflow.yml"), "utf8");
+const prHtml = await marked.parse(pr);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>skillpatch — draft pull requests for stale agent skills</title>
+    <meta
+      name="description"
+      content="A GitHub Action that diffs a release tag, maps changed paths and symbols onto SKILL.md lines and scripts, and opens a draft pull request that edits only the lines the hunks prove stale."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">skillpatch</a>
+        <nav>
+          <a href="#rules">Rules</a>
+          <a href="#sample">Sample PR</a>
+          <a href="#workflow">Action</a>
+          <a href="#run">Run</a>
+        </nav>
+      </header>
+      <main id="main">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">GitHub Action · release tags</p>
+            <h1>The release moved. The skill still says the old name.</h1>
+            <p class="lead">
+              skillpatch diffs the previous tag against the new one, maps changed paths, symbols, and flags onto{" "}
+              <code>SKILL.md</code> lines and skill scripts, and opens a draft pull request. A line is revised or
+              deleted only when a hunk proves it stale. Sections the diff never touches stay byte-for-byte. A person merges.
+            </p>
+            <p class="cite">
+              <a href="https://arxiv.org/abs/2608.21964">Repo2Skill-Evo</a> studied 105 release transitions. Every one
+              left part of the previous skill set stale. Frontier agents asked to repair those skills scored 29.9–69.7%
+              macro F1, either missing stale lines or rewriting guidance the patch did not touch. Detect-only tools
+              such as skill-drift stop at the report. skillpatch writes the draft, and it will not guess.
+            </p>
+          </div>
+          <aside class="ticket" aria-label="Example hunk and the skill line it revises">
+            <h2>v1.4.0 → v1.5.0</h2>
+            <div>src/cli/invoice.ts</div>
+            <div class="del">- export function createInvoice(</div>
+            <div class="add">+ export function issueInvoice(</div>
+            <div class="gap">SKILL.md:10</div>
+            <div class="del">- Call `createInvoice` in `src/cli/invoice.ts`.</div>
+            <div class="add">+ Call `issueInvoice` in `src/cli/invoice.ts`.</div>
+            <div class="keep">## Read a balance — byte-identical</div>
+          </aside>
+        </section>
+
+        <section class="rules" id="rules">
+          <article>
+            <div class="num">01</div>
+            <h2>Map the hunk</h2>
+            <p>Deleted and renamed paths. Defined symbols that disappeared or were renamed one-for-one. CLI flags removed or swapped with exactly one replacement.</p>
+          </article>
+          <article>
+            <div class="num">02</div>
+            <h2>Edit the line</h2>
+            <p>Substitute the token when the diff shows one replacement. Delete the line when the name is gone and the replacement is ambiguous. A hard delete wins over a partial rewrite.</p>
+          </article>
+          <article>
+            <div class="num">03</div>
+            <h2>Leave the section</h2>
+            <p>Any line without that evidence is copied through. A heading and its body stay contiguous when none of those lines are stale. Files with no hits never enter the pull request.</p>
+          </article>
+        </section>
+
+        <section class="block" id="sample">
+          <h2>Sample draft</h2>
+          <p class="kicker">
+            The ledger fixture ships in this repo. <code>createInvoice</code> becomes <code>issueInvoice</code>,{" "}
+            <code>--net-30</code> becomes <code>--terms</code>, <code>scripts/reconcile.sh</code> follows the rename,
+            and <code>closeBooks</code> is deleted with its file. <code>## Read a balance</code> names{" "}
+            <code>readBalance</code> and <code>formatCents</code>. Those symbols still exist, so the section is not touched.
+          </p>
+          <div class="pr-shell">
+            <div class="pr-top">
+              <span>skillpatch: revise stale skill lines for v1.5.0</span>
+              <span class="draft">Draft</span>
+            </div>
+            <article class="pr-body" set:html={prHtml} />
+          </div>
+        </section>
+
+        <section class="block" id="workflow">
+          <h2>The workflow</h2>
+          <p class="kicker">
+            Checkout the history, then run{" "}
+            <a href="https://github.com/RiCSaucd/skillpatch">RiCSaucd/skillpatch@v1</a>. The token needs contents and pull-request write.
+            Source: <a href="https://github.com/RiCSaucd/skillpatch">github.com/RiCSaucd/skillpatch</a>.
+          </p>
+          <pre class="yaml"><code>{workflow}</code></pre>
+        </section>
+
+        <section class="block local" id="run">
+          <h2>Run it locally</h2>
+          <ol>
+            <li>Install and test the matcher: <code>npm install</code> then <code>npm test</code>.</li>
+            <li>Print the fixture plan: <code>npm run skillpatch -- plan --diff fixtures/v1.4.0...v1.5.0.diff --skills fixtures/skills --from v1.4.0 --to v1.5.0 --format pr</code>.</li>
+            <li>Build this page: <code>npm run build --prefix site</code>. Dev server: <code>npm run dev --prefix site -- --host 127.0.0.1 --port 43127</code>.</li>
+          </ol>
+          <pre class="cmds"><code>npm test
+npm run skillpatch -- plan \
+  --diff fixtures/v1.4.0...v1.5.0.diff \
+  --skills fixtures/skills \
+  --from v1.4.0 --to v1.5.0 --format pr</code></pre>
+        </section>
+      </main>
+      <footer>
+        <p>v1 is the draft pull request. An organization freshness dashboard is out of scope.</p>
+        <p>Live page: <a href="https://skillpatch.netlify.app/">https://skillpatch.netlify.app/</a></p>
+      </footer>
+    </div>
+  </body>
+</html>
